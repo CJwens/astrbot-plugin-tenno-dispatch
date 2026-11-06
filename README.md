@@ -23,6 +23,8 @@ AstrBot 群聊插件原型，首版查询国际服 PC 世界状态。插件不�
 
 插件使用 AstrBot 自带的 `aiohttp`，没有额外 Python 依赖。
 
+部署脚本和服务器部署参数见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+
 ## QQ 接入
 
 插件命令不依赖 QQ 专属 API。先在本地 AstrBot 测试会话验证插件，再配置 QQ 平台适配器即可。
