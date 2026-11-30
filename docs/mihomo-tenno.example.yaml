@@ -1,0 +1,70 @@
+# Mihomo 示例配置：只给 AstrBot 天诺通讯插件提供显式 HTTP 代理。
+# 使用前请替换：
+# 1. proxy-providers.relay.url：你的订阅地址
+# 2. secret：重新生成的管理面板密钥
+#
+# 本配置不启用 TUN、自动路由或 DNS 劫持。
+# AstrBot 容器网关按当前环境为 172.19.0.1。
+
+mixed-port: 7890
+allow-lan: true
+bind-address: 172.19.0.1
+lan-allowed-ips:
+  - 172.19.0.0/16
+
+mode: rule
+log-level: info
+ipv6: false
+interface-name: enp2s0
+
+external-controller: 127.0.0.1:9090
+secret: "CHANGE_ME_TO_A_NEW_SECRET"
+
+proxy-providers:
+  relay:
+    type: http
+    url: "REPLACE_WITH_YOUR_SUBSCRIPTION_URL"
+    path: ./providers/relay.yaml
+    interval: 3600
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      timeout: 5000
+      lazy: false
+      expected-status: 204
+
+proxy-groups:
+  - name: AUTO
+    type: url-test
+    use:
+      - relay
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    lazy: false
+
+rules:
+  # 已有规则：按你的原配置保留
+  - DOMAIN,api.zicc.cc,DIRECT
+  - DOMAIN,max2.jojocode.com,AUTO
+  - DOMAIN,maxcdn.jojocode.com,DIRECT
+
+  # 天诺通讯的世界状态数据源
+  - DOMAIN-SUFFIX,warframestat.us,AUTO
+
+  # 进入 Mihomo 但未命中上面规则的请求，默认直连
+  - MATCH,DIRECT
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: redir-host
+  default-nameserver:
+    - 223.5.5.5
+  nameserver:
+    - https://doh.pub/dns-query
+
+# 明确关闭透明接管。
+tun:
+  enable: false

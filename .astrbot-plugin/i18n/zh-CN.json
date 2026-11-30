@@ -1,0 +1,8 @@
+{
+  "views": {
+    "subscriptions": {
+      "title": "订阅管理",
+      "description": "查看订阅者、管理推送和检查数据源状态"
+    }
+  }
+}

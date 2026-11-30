@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 container="${ASTRBOT_CONTAINER:-astrbot}"
 plugin_name="astrbot_plugin_tenno_dispatch"
-plugin_version="0.1.0"
+plugin_version="0.9.4"
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 zip_path="${1:-${script_dir}/astrbot-plugin-tenno-dispatch-${plugin_version}.zip}"
 restart="yes"
@@ -14,7 +14,7 @@ if [[ "${2:-}" == "--no-restart" ]]; then
 fi
 
 if [[ -z "$zip_path" || ! -f "$zip_path" ]]; then
-    echo "用法: ASTRBOT_CONTAINER=astrbot $0 [path/to/astrbot-plugin-tenno-dispatch-0.1.0.zip] [--no-restart]" >&2
+    echo "用法: ASTRBOT_CONTAINER=astrbot $0 [path/to/astrbot-plugin-tenno-dispatch-${plugin_version}.zip] [--no-restart]" >&2
     exit 2
 fi
 

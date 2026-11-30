@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>天诺通讯 · 订阅管理</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f7;
+        --surface: #fff;
+        --text: #20282d;
+        --muted: #69767d;
+        --line: #dce3e5;
+        --accent: #087f78;
+        --accent-soft: #e2f3f0;
+        --danger: #ad3c3c;
+        --warning: #9a6410;
+        font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+      [data-theme="dark"] {
+        --bg: #141a1d;
+        --surface: #1d2529;
+        --text: #e7edef;
+        --muted: #a3afb4;
+        --line: #354146;
+        --accent: #6dd3c7;
+        --accent-soft: #203d3a;
+        --danger: #ff8585;
+        --warning: #f0bd61;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); }
+      button, input { font: inherit; }
+      button {
+        min-height: 34px; border: 1px solid var(--line); border-radius: 5px;
+        background: var(--surface); color: var(--text); padding: 6px 10px;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--accent); }
+      button:disabled { cursor: wait; opacity: .6; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.danger { color: var(--danger); }
+      button.compact { min-height: 28px; padding: 3px 7px; font-size: 11px; }
+      .page { max-width: 1160px; margin: 0 auto; padding: 24px 22px 40px; }
+      header { display: flex; justify-content: space-between; gap: 18px; align-items: center; }
+      h1 { font-size: 23px; margin: 0; font-weight: 650; }
+      .subhead { color: var(--muted); margin-top: 6px; font-size: 13px; }
+      .toolbar { display: flex; gap: 8px; align-items: center; }
+      .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+        margin: 22px 0; background: var(--line); border: 1px solid var(--line); }
+      .metric { padding: 14px 16px; background: var(--surface); }
+      .metric strong { display: block; font-size: 22px; font-weight: 650; }
+      .metric span { color: var(--muted); font-size: 12px; }
+      .section-title { display: flex; justify-content: space-between; align-items: center;
+        margin: 28px 0 10px; }
+      h2 { font-size: 16px; margin: 0; font-weight: 650; }
+      .search { width: min(300px, 48vw); height: 36px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--text); padding: 0 10px; border-radius: 5px; }
+      .source-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        border: 1px solid var(--line); background: var(--line); gap: 1px; }
+      .source { min-width: 0; display: flex; justify-content: space-between; gap: 10px;
+        background: var(--surface); padding: 11px 13px; font-size: 13px; }
+      .source small { color: var(--muted); display: block; margin-top: 4px; }
+      .source > div { min-width: 0; overflow-wrap: anywhere; }
+      .source .compact { flex-shrink: 0; align-self: center; }
+      #deliveries { grid-template-columns: 1fr; }
+      .state { white-space: nowrap; color: var(--muted); }
+      .state.ok { color: var(--accent); }
+      .state.error { color: var(--danger); }
+      .state.stale { color: var(--warning); }
+      .sessions { border-top: 1px solid var(--line); }
+      .session { padding: 14px 0; border-bottom: 1px solid var(--line); }
+      .session-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+      .umo { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px;
+        overflow-wrap: anywhere; }
+      .session-meta { color: var(--muted); font-size: 12px; margin-top: 5px; }
+      .actions, .sub-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      .subscription { margin: 11px 0 0 14px; padding: 10px 0 0 12px;
+        border-top: 1px solid var(--line); border-left: 2px solid var(--accent-soft); }
+      .subscription-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+      .category { font-size: 13px; font-weight: 600; }
+      .people { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+      .person { max-width: 100%; display: inline-flex; gap: 8px; align-items: center;
+        border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font-size: 12px; }
+      .person code { overflow-wrap: anywhere; }
+      .person button { min-height: 25px; padding: 2px 6px; font-size: 11px; }
+      .empty, .notice { padding: 20px 0; color: var(--muted); font-size: 13px; }
+      .notice.error { color: var(--danger); }
+      .footer { display: flex; justify-content: space-between; gap: 12px; color: var(--muted);
+        font-size: 12px; margin-top: 20px; }
+      @media (max-width: 720px) {
+        .page { padding: 18px 14px 32px; }
+        header, .session-head { align-items: flex-start; flex-direction: column; }
+        .summary { grid-template-columns: repeat(2, 1fr); }
+        .source-list { grid-template-columns: 1fr; }
+        .section-title { align-items: flex-start; flex-direction: column; gap: 9px; }
+        .search { width: 100%; }
+        .subscription { margin-left: 5px; }
+        .footer { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div>
+          <h1>订阅管理</h1>
+          <div class="subhead" id="subtitle">天诺通讯 · 正在读取状态</div>
+        </div>
+        <div class="toolbar">
+          <button id="refresh" class="primary" type="button">刷新</button>
+        </div>
+      </header>
+
+      <section class="summary" aria-label="订阅概览">
+        <div class="metric"><strong id="session-count">-</strong><span>订阅会话</span></div>
+        <div class="metric"><strong id="subscription-count">-</strong><span>类别订阅</span></div>
+        <div class="metric"><strong id="subscriber-count">-</strong><span>订阅者记录</span></div>
+        <div class="metric"><strong id="paused-count">-</strong><span>已暂停会话</span></div>
+      </section>
+
+      <div id="notice" class="notice" role="status"></div>
+
+      <section>
+        <div class="section-title">
+          <h2>数据源状态</h2>
+          <span class="subhead">仅展示本插件近期请求结果</span>
+        </div>
+        <div id="sources" class="source-list"></div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>最近诊断记录</h2>
+          <span class="subhead">本次运行 · 最近 20 条</span>
+        </div>
+        <div id="deliveries" class="source-list"></div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>会话订阅</h2>
+          <input id="search" class="search" type="search" placeholder="筛选会话或订阅者" aria-label="筛选会话或订阅者" />
+        </div>
+        <div id="sessions" class="sessions"></div>
+      </section>
+
+      <div class="footer">
+        <span id="poll-info"></span>
+        <span>历史订阅记录无法还原订阅人时会显示“未知”。</span>
+      </div>
+    </main>
+    <script src="/api/plugin/page/bridge-sdk.js"></script>
+    <script>
+      const bridge = window.AstrBotPluginView;
+      const el = (id) => document.getElementById(id);
+      let dashboard = null;
+      let busy = false;
+
+      function text(parent, tag, value, className) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.textContent = value;
+        parent.appendChild(node);
+        return node;
+      }
+
+      function date(value) {
+        if (!value) return "尚无记录";
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? "时间未知" : parsed.toLocaleString();
+      }
+
+      async function act(body) {
+        if (busy) return;
+        busy = true;
+        el("notice").className = "notice";
+        el("notice").textContent = "正在执行…";
+        let failure = "";
+        try {
+          await bridge.apiPost("dashboard/action", body);
+        } catch (error) {
+          failure = error.message || "操作失败。";
+        }
+        if (await load()) {
+          el("notice").className = failure ? "notice error" : "notice";
+          el("notice").textContent = failure || "操作已完成。";
+        }
+        busy = false;
+      }
+
+      function makeButton(label, action, className, title) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        if (className) button.className = className;
+        if (title) button.title = title;
+        button.addEventListener("click", action);
+        return button;
+      }
+
+      function renderSources(sources) {
+        const root = el("sources");
+        root.replaceChildren();
+        for (const source of sources) {
+          const item = document.createElement("div");
+          item.className = "source";
+          const detail = document.createElement("div");
+          text(detail, "div", source.name);
+          const timestamp = source.last_success || source.last_error_at;
+          text(detail, "small", timestamp ? date(timestamp) : "尚无请求记录");
+          const label = source.state === "ok" ? "正常"
+            : source.state === "stale" ? "使用缓存"
+            : source.state === "error" ? `异常${source.http_status ? ` · HTTP ${source.http_status}` : ""}`
+            : "待请求";
+          const state = text(item, "span", label, `state ${source.state || ""}`);
+          state.title = source.last_error ? `最近错误：${source.last_error}` : "";
+          item.append(detail, state);
+          if (source.endpoint !== "warframe_market") {
+            item.appendChild(makeButton(
+              "测试数据源",
+              () => act({ action: "test_data_source", endpoint: source.endpoint }),
+              "compact",
+              "发起一次请求并记录结果",
+            ));
+          }
+          root.appendChild(item);
+        }
+      }
+
+      function renderDeliveries(deliveries) {
+        const root = el("deliveries");
+        root.replaceChildren();
+        if (!deliveries || !deliveries.length) {
+          text(root, "div", "本次运行尚无诊断记录。", "empty");
+          return;
+        }
+        for (const delivery of deliveries) {
+          const item = document.createElement("div");
+          item.className = "source";
+          const detail = document.createElement("div");
+          text(detail, "div", `${delivery.name} · ${delivery.message}`);
+          text(detail, "small",
+            `${date(delivery.time)}${delivery.umo ? ` · ${delivery.umo}` : ""}`,
+          );
+          const labels = {
+            ok: ["已交给平台", "ok"], failed: ["投递失败", "error"],
+            source_ok: ["数据源正常", "ok"], source_error: ["数据源失败", "error"],
+            source_stale: ["缓存回退", "stale"], filtered: ["筛选未命中", ""],
+          };
+          const [label, tone] = labels[delivery.state] || ["未知", ""];
+          text(item, "span", label, `state ${tone}`);
+          item.prepend(detail);
+          root.appendChild(item);
+        }
+      }
+
+      function renderSessions() {
+        const root = el("sessions");
+        root.replaceChildren();
+        const query = el("search").value.trim().toLowerCase();
+        const sessions = (dashboard?.sessions || []).filter((session) => {
+          const searchable = [
+            session.umo,
+            ...session.subscriptions.flatMap((sub) => [
+              sub.name,
+              ...sub.subscribers,
+            ]),
+          ].join(" ").toLowerCase();
+          return searchable.includes(query);
+        });
+        if (!sessions.length) {
+          text(root, "div", query ? "没有匹配的订阅会话。" : "当前还没有订阅。", "empty");
+          return;
+        }
+        for (const session of sessions) {
+          const section = document.createElement("article");
+          section.className = "session";
+          const head = document.createElement("div");
+          head.className = "session-head";
+          const identity = document.createElement("div");
+          text(identity, "div", session.umo, "umo");
+          text(identity, "div",
+            `${session.subscriptions.length} 个类别 · ${session.paused ? "推送已暂停" : "推送中"}`,
+            "session-meta");
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          actions.append(
+            makeButton(
+              session.paused ? "恢复推送" : "暂停推送",
+              () => act({ action: session.paused ? "resume" : "pause", umo: session.umo }),
+            ),
+            makeButton(
+              "清空会话订阅",
+              () => {
+                if (confirm("移除该会话的全部类别订阅？")) {
+                  act({ action: "remove_session", umo: session.umo });
+                }
+              },
+              "danger",
+            ),
+          );
+          head.append(identity, actions);
+          section.appendChild(head);
+
+          for (const sub of session.subscriptions) {
+            const row = document.createElement("div");
+            row.className = "subscription";
+            const subHead = document.createElement("div");
+            subHead.className = "subscription-head";
+            text(subHead, "span", sub.name, "category");
+            const controls = document.createElement("div");
+            controls.className = "sub-actions";
+            controls.append(
+              makeButton("测试推送", () => act({
+                action: "test_push", umo: session.umo, endpoint: sub.endpoint,
+              })),
+              makeButton("移除此订阅", () => act({
+                action: "remove_subscription", umo: session.umo, endpoint: sub.endpoint,
+              }), "danger"),
+            );
+            subHead.appendChild(controls);
+            row.appendChild(subHead);
+
+            const people = document.createElement("div");
+            people.className = "people";
+            for (const user of sub.subscribers) {
+              const person = document.createElement("span");
+              person.className = "person";
+              text(person, "code", user === "legacy:unknown" ? "未知（历史订阅）" : user);
+              if (user !== "legacy:unknown") {
+                person.appendChild(makeButton("移除", () => act({
+                  action: "remove_subscriber", umo: session.umo,
+                  endpoint: sub.endpoint, subscriber: user,
+                }), "danger", "只移除该用户对此类别的订阅"));
+              }
+              people.appendChild(person);
+            }
+            row.appendChild(people);
+            section.appendChild(row);
+          }
+          root.appendChild(section);
+        }
+      }
+
+      async function load() {
+        el("notice").className = "notice";
+        el("notice").textContent = "正在加载…";
+        try {
+          dashboard = await bridge.apiGet("dashboard");
+          const summary = dashboard.summary;
+          el("session-count").textContent = summary.sessions;
+          el("subscription-count").textContent = summary.subscriptions;
+          el("subscriber-count").textContent = summary.subscribers;
+          el("paused-count").textContent = summary.paused;
+          el("subtitle").textContent = `版本 ${dashboard.version} · ${dashboard.enabled ? "订阅已启用" : "订阅已关闭"}`;
+          el("poll-info").textContent = `轮询间隔：${dashboard.interval} 秒`;
+          el("notice").textContent = "";
+          renderSources(dashboard.sources);
+          renderDeliveries(dashboard.deliveries);
+          renderSessions();
+          return true;
+        } catch (error) {
+          el("notice").className = "notice error";
+          el("notice").textContent = error.message || "无法读取管理数据，请确认已登录 AstrBot WebUI。";
+          el("sessions").replaceChildren();
+          el("sources").replaceChildren();
+          el("deliveries").replaceChildren();
+          return false;
+        }
+      }
+
+      el("refresh").addEventListener("click", load);
+      el("search").addEventListener("input", renderSessions);
+      bridge.ready().then(load).catch(load);
+    </script>
+  </body>
+</html>

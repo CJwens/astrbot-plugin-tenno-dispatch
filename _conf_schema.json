@@ -1,0 +1,52 @@
+{
+  "proxy_url": {
+    "description": "本插件专用 HTTP 代理",
+    "type": "string",
+    "default": "",
+    "hint": "仅天诺通讯的世界状态请求使用。AstrBot 若在 Docker 而 Mihomo 在宿主机，请填写宿主机 Docker 网关地址，例如 http://172.17.0.1:7890；留空表示直连。请使用 Mihomo 的 HTTP 或 mixed 端口，不要填写 socks5://。"
+  },
+  "output_mode": {
+    "description": "查询结果样式",
+    "type": "string",
+    "default": "image",
+    "options": [
+      "image",
+      "text"
+    ],
+    "labels": [
+      "背景卡片",
+      "纯文字"
+    ],
+    "subtitles": [
+      "使用星图风格背景图发送查询结果",
+      "兼容性最高，不生成图片"
+    ]
+  },
+  "subscriptions_enabled": {
+    "description": "启用世界状态订阅",
+    "type": "bool",
+    "default": true,
+    "hint": "允许群聊会话订阅已支持的世界状态类别。订阅绑定当前会话并持久化；关闭后不会轮询或推送。"
+  },
+  "subscription_interval": {
+    "description": "订阅检查间隔（秒）",
+    "type": "int",
+    "default": 120,
+    "slider": {
+      "min": 60,
+      "max": 3600,
+      "step": 30
+    },
+    "hint": "每个周期只请求存在订阅者的类别；建议保持 120 秒或更长，避免对社区数据源造成频繁请求。"
+  },
+  "subscription_limit": {
+    "description": "每会话订阅类别上限",
+    "type": "int",
+    "default": 4,
+    "slider": {
+      "min": 1,
+      "max": 14,
+      "step": 1
+    }
+  }
+}

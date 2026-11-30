@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$Server = "cjwen@cjwen-server",
-    [string]$ZipPath = (Join-Path $PSScriptRoot "astrbot-plugin-tenno-dispatch-0.1.0.zip"),
+    [string]$ZipPath = (Join-Path $PSScriptRoot "astrbot-plugin-tenno-dispatch-0.9.4.zip"),
     [string]$Container = "astrbot",
     [switch]$NoRestart
 )
@@ -13,8 +13,8 @@ if (-not (Test-Path -LiteralPath $ZipPath -PathType Leaf)) {
 }
 
 $deployScript = Join-Path $PSScriptRoot "deploy_tenno_dispatch.sh"
-$remoteDir = "~/astrbot-tenno-dispatch-deploy"
-$remoteZip = "$remoteDir/astrbot-plugin-tenno-dispatch-0.1.0.zip"
+$remoteDir = "astrbot-tenno-dispatch-deploy"
+$remoteZip = "$remoteDir/astrbot-plugin-tenno-dispatch-0.9.4.zip"
 $remoteScript = "$remoteDir/deploy_tenno_dispatch.sh"
 
 Write-Host "准备上传插件包和部署脚本到 $Server ..."

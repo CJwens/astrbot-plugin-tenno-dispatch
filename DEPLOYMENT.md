@@ -4,7 +4,7 @@
 
 ## Windows 上传部署
 
-把 GitHub Release 下载的 `astrbot-plugin-tenno-dispatch-0.1.0.zip` 放到本目录，然后在 PowerShell 执行：
+把 `astrbot-plugin-tenno-dispatch-0.9.4.zip` 放到本目录，然后在 PowerShell 执行：
 
 ```powershell
 .\Deploy-TennoDispatch.ps1
@@ -32,14 +32,14 @@
 ```bash
 chmod +x deploy_tenno_dispatch.sh
 ASTRBOT_CONTAINER=astrbot ./deploy_tenno_dispatch.sh \
-  ./astrbot-plugin-tenno-dispatch-0.1.0.zip
+  ./astrbot-plugin-tenno-dispatch-0.9.4.zip
 ```
 
 只替换插件、不重启容器：
 
 ```bash
 ./deploy_tenno_dispatch.sh \
-  ./astrbot-plugin-tenno-dispatch-0.1.0.zip \
+  ./astrbot-plugin-tenno-dispatch-0.9.4.zip \
   --no-restart
 ```
 
@@ -51,3 +51,5 @@ ASTRBOT_CONTAINER=astrbot ./deploy_tenno_dispatch.sh \
 - 将旧版本备份到 `/AstrBot/data/plugins/.tenno_dispatch_backups/`。
 - 替换失败时尝试恢复旧版本。
 - 默认重启 AstrBot 容器。
+
+部署后打开 AstrBot WebUI 的「天诺通讯 → 订阅管理」。在「数据源状态」下测试裂隙，再到已有会话点「测试推送」，到对应 QQ 群确认收到消息。「最近诊断记录」会分别显示两次操作的结果。

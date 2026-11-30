@@ -1,9 +1,13 @@
 name: astrbot_plugin_tenno_dispatch
 display_name: 天诺通讯
-desc: 查询星际战甲世界状态；周榜接口仍在验证中。
-version: 0.1.0
+desc: 查询国际服 PC 世界状态，支持多类别订阅推送、背景卡片和插件专用代理。
+version: 0.9.4
 author: CJwen
 repo: https://github.com/CJwens/astrbot-plugin-tenno-dispatch
 support_platforms:
   - qq_official
   - aiocqhttp
+views:
+  - name: subscriptions
+    title: 订阅管理
+    description: 查看订阅者、管理推送和检查数据源状态
